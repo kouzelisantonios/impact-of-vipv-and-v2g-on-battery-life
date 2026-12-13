@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the article below."
+title: "Analysis of vehicle-integrated photovoltaics and vehicle-to-grid on electric vehicle battery life"
+authors:
+  - family-names: Kouzelis
+    given-names: Antonios
+preferred-citation:
+  type: article
+  title: "Analysis of vehicle-integrated photovoltaics and vehicle-to-grid on electric vehicle battery life"
+  authors:
+    - family-names: Kouzelis
+      given-names: Antonios
+    - family-names: Linders
+      given-names: Koen
+    - family-names: Bandyopadhyay
+      given-names: Soumya
+    - family-names: Chandra Mouli
+      given-names: Gautham Ram
+  journal: "Journal of Power Sources"
+  volume: 631
+  start: 236117
+  year: 2025
+  doi: "10.1016/j.jpowsour.2024.236117"
+license: CC-BY-4.0
