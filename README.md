@@ -4,7 +4,7 @@
 
 ¹ Delft University of Technology, Delft, The Netherlands · ² Lightyear, Helmond, The Netherlands
 
-*Journal of Power Sources* **631** (2025) 236117 · [doi:10.1016/j.jpowsour.2024.236117](https://doi.org/10.1016/j.jpowsour.2024.236117) · Open access (CC BY 4.0)
+*Journal of Power Sources by Elsevier* **631** (2025) 236117 · [doi:10.1016/j.jpowsour.2024.236117](https://doi.org/10.1016/j.jpowsour.2024.236117) · Open access (CC BY 4.0)
 
 [**Read the paper (PDF)**](paper/Kouzelis_2025_J_Power_Sources.pdf)
 
