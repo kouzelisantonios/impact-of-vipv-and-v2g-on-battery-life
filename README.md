@@ -64,141 +64,113 @@ The equations used to model the V2G power profiles and the battery stress factor
 
 #### V2G day-ahead energy trading
 
-DA trading involves forecasting daily VIPV energy production to optimise the balance between EV charging and V2G discharging based on electricity prices. The objective minimises the cost of the energy exchanged with the grid over the optimisation horizon $`\tau`$:
+DA trading involves forecasting daily VIPV energy production to optimise the balance between EV charging and V2G discharging based on electricity prices. The objective minimises the cost of the energy exchanged with the grid over the optimisation horizon <i>τ</i>:
 
-```math
-\text{minimise} \sum_{t}^{\tau} \epsilon_{\mathrm{DA},t} \cdot \left( P_{\mathrm{charge},t} - P_{\mathrm{V2G},t} \right) \tag{1}
-```
+<p align="center"><img src="figures/equations/eq-1.svg" alt="\text{minimise} \sum_{t}^{\tau} \epsilon_{\mathrm{DA},t} \cdot \left( P_{\mathrm{charge},t} - P_{\mathrm{V2G},t} \right) (1)"></p>
 
 The energy stored in the battery is updated at each time step:
 
-```math
-E_{\mathrm{stored},t} = E_{\mathrm{start},t-1} + \left( P_{\mathrm{charge},t-1} \cdot \eta_{\mathrm{charge}} - \frac{P_{\mathrm{V2G},t-1}}{\eta_{\mathrm{charge}}} - P_{\mathrm{drive},t-1} \right) \tag{2}
-```
+<p align="center"><img src="figures/equations/eq-2.svg" alt="\begin{aligned} E_{\mathrm{stored},t} = {} &amp; E_{\mathrm{start},t-1} \\ &amp; + \left( P_{\mathrm{charge},t-1} \cdot \eta_{\mathrm{charge}} - \frac{P_{\mathrm{V2G},t-1}}{\eta_{\mathrm{charge}}} - P_{\mathrm{drive},t-1} \right) \end{aligned} (2)"></p>
 
 where:
 
-- $`\epsilon_{\mathrm{DA},t}`$ is the electricity price on the DA market in €/kWh,
-- $`P_{\mathrm{charge},t}`$ is the charging power from the grid in kW,
-- $`P_{\mathrm{V2G},t}`$ is the discharging power to the grid in kW,
-- $`E_{\mathrm{stored},t}`$ is the energy stored in the EV's battery in kWh,
-- $`\eta_{\mathrm{charge}}`$ is the EV's charging efficiency,
-- $`P_{\mathrm{drive},t}`$ is the power used for driving the vehicle in kW.
+- <i>ϵ</i><sub>DA,<i>t</i></sub> is the electricity price on the DA market in €/kWh,
+- <i>P</i><sub>charge,<i>t</i></sub> is the charging power from the grid in kW,
+- <i>P</i><sub>V2G,<i>t</i></sub> is the discharging power to the grid in kW,
+- <i>E</i><sub>stored,<i>t</i></sub> is the energy stored in the EV's battery in kWh,
+- <i>η</i><sub>charge</sub> is the EV's charging efficiency,
+- <i>P</i><sub>drive,<i>t</i></sub> is the power used for driving the vehicle in kW.
 
 #### V2G automatic frequency restoration reserve (aFRR)
 
 For aFRR, EVs contribute to grid stability by adjusting their charging speed based on the grid demands of the transmission system operator, through both upward and downward regulation. The aFRR model uses bid and acceptance strategies to manage grid imbalances. The bids for downward and upward regulation are:
 
-```math
-B_{\mathrm{down},\tau} = \max\left( \epsilon_{\mathrm{aFRR},t},\ 0 \right) \tag{3}
-```
+<p align="center"><img src="figures/equations/eq-3.svg" alt="B_{\mathrm{down},\tau} = \max\left( \epsilon_{\mathrm{aFRR},t},\ 0 \right) (3)"></p>
 
-```math
-B_{\mathrm{up},\tau} = \epsilon_{\mathrm{aFRR},t} \tag{4}
-```
+<p align="center"><img src="figures/equations/eq-4.svg" alt="B_{\mathrm{up},\tau} = \epsilon_{\mathrm{aFRR},t} (4)"></p>
 
-where $`\epsilon_{\mathrm{aFRR},t}`$ is the aFRR tariff. $`B_{\mathrm{down},\tau}`$ ensures that bids for downward regulation are only placed when economically favourable, while $`B_{\mathrm{up},\tau}`$ sets the bid for upward regulation based on the current aFRR tariff.
+where <i>ϵ</i><sub>aFRR,<i>t</i></sub> is the aFRR tariff. <i>B</i><sub>down,<i>τ</i></sub> ensures that bids for downward regulation are only placed when economically favourable, while <i>B</i><sub>up,<i>τ</i></sub> sets the bid for upward regulation based on the current aFRR tariff.
 
 SoC retention limits of 50% and 20% balance V2G participation with the need for sufficient driving range, so that the EV keeps enough energy for emergency driving needs while maximising its grid services potential.
 
 #### P(t) and SoC(t)
 
-The battery energy storage profile $`E_{\mathrm{batt}}(t)`$ is calculated by subtracting the integral of the power profile $`P(t)`$ from the initial battery capacity. In the power profile, positive values correspond to the power output required to drive the vehicle and power auxiliaries, and negative values correspond to power input from grid charging and regenerative braking.
+The battery energy storage profile <i>E</i><sub>batt</sub>(<i>t</i>) is calculated by subtracting the integral of the power profile <i>P</i>(<i>t</i>) from the initial battery capacity. In the power profile, positive values correspond to the power output required to drive the vehicle and power auxiliaries, and negative values correspond to power input from grid charging and regenerative braking.
 
-```math
-E_{\mathrm{batt}}(t) = E_{\mathrm{batt}}(t=0) - \int P(t)\, dt \tag{5}
-```
+<p align="center"><img src="figures/equations/eq-5.svg" alt="E_{\mathrm{batt}}(t) = E_{\mathrm{batt}}(t=0) - \int P(t)\, dt (5)"></p>
 
-The SoC profile follows from dividing the stored battery energy by the full battery capacity $`E_{\mathrm{batt}}^{\mathrm{full}}`$, which equals 60 kWh at $`t = 0`$ and slightly decreases over time due to battery capacity degradation.
+The SoC profile follows from dividing the stored battery energy by the full battery capacity <i>E</i><sub>batt</sub><sup>full</sup>, which equals 60 kWh at <i>t</i> = 0 and slightly decreases over time due to battery capacity degradation.
 
-```math
-SoC(t) = \frac{E_{\mathrm{batt}}(t)}{E_{\mathrm{batt}}^{\mathrm{full}}} \tag{6}
-```
+<p align="center"><img src="figures/equations/eq-6.svg" alt="SoC(t) = \frac{E_{\mathrm{batt}}(t)}{E_{\mathrm{batt}}^{\mathrm{full}}} (6)"></p>
 
 #### T(t)
 
 The heat transfer rate for battery cooling, preconditioning and active cooling is modelled using Newton's law of cooling:
 
-```math
-\frac{dT}{dt} = -\frac{h}{c} \cdot A \cdot \left( T_{\mathrm{amb}} - T_{\mathrm{batt}} \right) \tag{7}
-```
+<p align="center"><img src="figures/equations/eq-7.svg" alt="\frac{dT}{dt} = -\frac{h}{c} \cdot A \cdot \left( T_{\mathrm{amb}} - T_{\mathrm{batt}} \right) (7)"></p>
 
 where:
 
-- $`h`$ is the heat transfer coefficient, assumed to be 10 W/(m² K) at the bottom side of the battery pack and 5 W/(m² K) at the cabin side,
-- $`c`$ is the battery pack's heat capacity; the cells, enclosure and coolant have a total heat capacity of 380 kJ/K,
-- $`A`$ is the battery pack's surface area, 2.88 m²,
-- $`T_{\mathrm{amb}}`$ is the ambient temperature,
-- $`T_{\mathrm{batt}}`$ is the initial temperature of the battery pack.
+- <i>h</i> is the heat transfer coefficient, assumed to be 10 W/(m² K) at the bottom side of the battery pack and 5 W/(m² K) at the cabin side,
+- <i>c</i> is the battery pack's heat capacity; the cells, enclosure and coolant have a total heat capacity of 380 kJ/K,
+- <i>A</i> is the battery pack's surface area, 2.88 m²,
+- <i>T</i><sub>amb</sub> is the ambient temperature,
+- <i>T</i><sub>batt</sub> is the initial temperature of the battery pack.
 
 Managing the battery temperature with the high-voltage air conditioning (HVAC) system demands power from the battery. This is included as a power penalty in the modelled power profile until the battery reaches the desired temperature. The energy required is:
 
-```math
-E_{\mathrm{req}}^{\mathrm{HVAC}} = \frac{\Delta T \cdot c}{3600 \cdot COP} \tag{8}
-```
+<p align="center"><img src="figures/equations/eq-8.svg" alt="E_{\mathrm{req}}^{\mathrm{HVAC}} = \frac{\Delta T \cdot c}{3600 \cdot COP} (8)"></p>
 
-where $`E_{\mathrm{req}}^{\mathrm{HVAC}}`$ is the energy required for the HVAC system to manage the battery temperature, $`\Delta T`$ is the temperature difference, $`c`$ is the sum of the heat capacities of the battery pack components, and $`COP`$ is the coefficient of performance, which is a function of temperature. The energy requirement is distributed evenly over the time needed to reach the desired battery temperature.
+where <i>E</i><sub>req</sub><sup>HVAC</sup> is the energy required for the HVAC system to manage the battery temperature, Δ<i>T</i> is the temperature difference, <i>c</i> is the sum of the heat capacities of the battery pack components, and <i>COP</i> is the coefficient of performance, which is a function of temperature. The energy requirement is distributed evenly over the time needed to reach the desired battery temperature.
 
 The temperature model covers the decrease to ambient temperature during parking, preheating to 5 °C on January mornings and evenings, precooling to 25 °C, active cooling at 35 °C, and the temperature increase during driving and charging. The battery temperature increase during driving is assumed to be 2.58 °C per hour, based on VPM simulation analyses, and the same rate is assumed during charging.
 
 #### U(t)
 
-The voltage profile is derived from the SoC profile and the cell-specific $`U_{OC}(SoC)`$ curve, which ranges from 2.8 V to 4.15 V. The average voltage of the battery cells is:
+The voltage profile is derived from the SoC profile and the cell-specific <i>U</i><sub><i>OC</i></sub>(<i>SoC</i>) curve, which ranges from 2.8 V to 4.15 V. The average voltage of the battery cells is:
 
-```math
-U_{\mathrm{cell}}(t) = U_{OC}\big(SoC(t)\big) - \Delta U_{\mathrm{cell}}(t) \tag{9}
-```
+<p align="center"><img src="figures/equations/eq-9.svg" alt="U_{\mathrm{cell}}(t) = U_{OC}\big(SoC(t)\big) - \Delta U_{\mathrm{cell}}(t) (9)"></p>
 
 with the voltage drop over the cell's resistance:
 
-```math
-\Delta U_{\mathrm{cell}}(t) = R_{\mathrm{cell}}(t) \cdot I_{\mathrm{cell}}(t) \tag{10}
-```
+<p align="center"><img src="figures/equations/eq-10.svg" alt="\Delta U_{\mathrm{cell}}(t) = R_{\mathrm{cell}}(t) \cdot I_{\mathrm{cell}}(t) (10)"></p>
 
 where:
 
-- $`U_{\mathrm{cell}}(t)`$ is the average voltage of the battery cells in the pack,
-- $`U_{OC}(SoC(t))`$ is the open-circuit voltage, the difference in electrical potential between the two electrodes of the cell when no current is applied,
-- $`\Delta U_{\mathrm{cell}}(t)`$ is the voltage drop over the cell's resistance,
-- $`R_{\mathrm{cell}}(t)`$ is the cell's resistance, which depends on the cell's SoC and temperature,
-- $`I_{\mathrm{cell}}(t)`$ is the average current through the cell.
+- <i>U</i><sub>cell</sub>(<i>t</i>) is the average voltage of the battery cells in the pack,
+- <i>U</i><sub><i>OC</i></sub>(<i>SoC</i>(<i>t</i>)) is the open-circuit voltage, the difference in electrical potential between the two electrodes of the cell when no current is applied,
+- Δ<i>U</i><sub>cell</sub>(<i>t</i>) is the voltage drop over the cell's resistance,
+- <i>R</i><sub>cell</sub>(<i>t</i>) is the cell's resistance, which depends on the cell's SoC and temperature,
+- <i>I</i><sub>cell</sub>(<i>t</i>) is the average current through the cell.
 
 #### I(t)
 
-The average cell current in amperes is calculated by dividing the battery pack's total power output $`P_{\mathrm{pack}}(t)`$ by the number of cells in series and the cell voltage:
+The average cell current in amperes is calculated by dividing the battery pack's total power output <i>P</i><sub>pack</sub>(<i>t</i>) by the number of cells in series and the cell voltage:
 
-```math
-I_{\mathrm{cell}}(t) = \frac{P_{\mathrm{pack}}(t)}{N_{\mathrm{cells}}^{\mathrm{series}} \cdot U_{\mathrm{cell}}(t)} \tag{11}
-```
+<p align="center"><img src="figures/equations/eq-11.svg" alt="I_{\mathrm{cell}}(t) = \frac{P_{\mathrm{pack}}(t)}{N_{\mathrm{cells}}^{\mathrm{series}} \cdot U_{\mathrm{cell}}(t)} (11)"></p>
 
-where $`N_{\mathrm{cells}}^{\mathrm{series}}`$ is the number of cells in series, 100 in total, which add up to the pack's total operating voltage.
+where <i>N</i><sub>cells</sub><sup>series</sup> is the number of cells in series, 100 in total, which add up to the pack's total operating voltage.
 
 #### C-rate(t)
 
-The C-rate profile is calculated for each second by dividing the absolute average cell current in amperes by the nominal cell capacity $`I_{\mathrm{cell}}`$ in amperes:
+The C-rate profile is calculated for each second by dividing the absolute average cell current in amperes by the nominal cell capacity <i>I</i><sub>cell</sub> in amperes:
 
-```math
-C\text{-}rate(t) = \frac{\left| I_{\mathrm{cell}}(t) \right|}{I_{\mathrm{cell}}} \tag{12}
-```
+<p align="center"><img src="figures/equations/eq-12.svg" alt="C\text{-}rate(t) = \frac{\left| I_{\mathrm{cell}}(t) \right|}{I_{\mathrm{cell}}} (12)"></p>
 
 #### Q(t)
 
 In this work, throughput is defined as the energy discharged by the battery. It is determined for each second by dividing the current at that second by 3600:
 
-```math
-Q_{\mathrm{pack}}(t) = \frac{I_{\mathrm{cell}}(t) \cdot N_{\mathrm{cells}}^{\mathrm{parallel}}}{3600} \tag{13}
-```
+<p align="center"><img src="figures/equations/eq-13.svg" alt="Q_{\mathrm{pack}}(t) = \frac{I_{\mathrm{cell}}(t) \cdot N_{\mathrm{cells}}^{\mathrm{parallel}}}{3600} (13)"></p>
 
-where $`Q_{\mathrm{pack}}(t)`$ is the battery pack's total throughput and $`N_{\mathrm{cells}}^{\mathrm{parallel}}`$ is the number of cells in parallel, 34 in total, which add up to the pack's total operating current. The throughput per cycle is the cumulative discharged capacity between the start and end of each partial discharge cycle.
+where <i>Q</i><sub>pack</sub>(<i>t</i>) is the battery pack's total throughput and <i>N</i><sub>cells</sub><sup>parallel</sup> is the number of cells in parallel, 34 in total, which add up to the pack's total operating current. The throughput per cycle is the cumulative discharged capacity between the start and end of each partial discharge cycle.
 
 ### 2.2 Battery cycle counting
 Partial cycles are identified with the power profile cycle counting method, as an alternative to rainflow cycle counting based on the SoC profile. The start and end of each partial charge or discharge cycle are marked by the moments when the power profile crosses zero (P = 0 W).
 
-The number of full equivalent cycles $`n_{\mathrm{cycles}}`$ is determined by dividing the cell's cumulative discharged capacity by the cell's full capacity:
+The number of full equivalent cycles <i>n</i><sub>cycles</sub> is determined by dividing the cell's cumulative discharged capacity by the cell's full capacity:
 
-```math
-n_{\mathrm{cycles}} = \frac{E_{\mathrm{discharged}}^{\mathrm{cumulative}}}{E_{\mathrm{cell}}^{\mathrm{full}}} \tag{14}
-```
+<p align="center"><img src="figures/equations/eq-14.svg" alt="n_{\mathrm{cycles}} = \frac{E_{\mathrm{discharged}}^{\mathrm{cumulative}}}{E_{\mathrm{cell}}^{\mathrm{full}}} (14)"></p>
 
 ### 2.3 Use case scenarios
 The base case was merged with VIPV and V2G battery data to create eight datasets: Base, VIPV<sub>NL</sub>, VIPV<sub>ESP</sub>, VIPV<sub>NL</sub> & V2G<sub>DA</sub> (50% SoC), V2G<sub>DA</sub> (50% and 20% SoC) and V2G<sub>aFRR</sub> (50% and 20% SoC). VIPV generation uses PVGIS typical meteorological year data for 2010–2022.
@@ -213,61 +185,41 @@ Both implementations were validated against the original authors' measurements. 
 
 To develop NMC-AM, researchers from RWTH Aachen used accelerated ageing tests on 60 Sanyo UR18650E round Panasonic NMC (1:1:1) cells, with a nominal capacity of 2.15 Ah, a maximum C-rate of 3C and a specific energy of 162 Wh/kg. The capacity decrease and resistance increase due to calendar ageing are:
 
-```math
-Q_{\mathrm{I}}^{\mathrm{calendar}} = 1 - \alpha_{\mathrm{I}}^{\mathrm{Q}} \cdot t^{0.75} \tag{A.1}
-```
+<p align="center"><img src="figures/equations/eq-A1.svg" alt="Q_{\mathrm{I}}^{\mathrm{calendar}} = 1 - \alpha_{\mathrm{I}}^{\mathrm{Q}} \cdot t^{0.75} (A.1)"></p>
 
-```math
-R_{\mathrm{I}}^{\mathrm{calendar}} = 1 + \alpha_{\mathrm{I}}^{\mathrm{R}} \cdot t^{0.75} \tag{A.2}
-```
+<p align="center"><img src="figures/equations/eq-A2.svg" alt="R_{\mathrm{I}}^{\mathrm{calendar}} = 1 + \alpha_{\mathrm{I}}^{\mathrm{R}} \cdot t^{0.75} (A.2)"></p>
 
 with
 
-```math
-\alpha_{\mathrm{I}}^{\mathrm{Q}} = (7.543 \cdot V - 23.75) \cdot 10^{6} \cdot \exp\left( -\frac{6976}{T} \right) \tag{A.3}
-```
+<p align="center"><img src="figures/equations/eq-A3.svg" alt="\alpha_{\mathrm{I}}^{\mathrm{Q}} = (7.543 \cdot V - 23.75) \cdot 10^{6} \cdot \exp\left( -\frac{6976}{T} \right) (A.3)"></p>
 
-```math
-\alpha_{\mathrm{I}}^{\mathrm{R}} = (5.270 \cdot V - 16.32) \cdot 10^{5} \cdot \exp\left( -\frac{5986}{T} \right) \tag{A.4}
-```
+<p align="center"><img src="figures/equations/eq-A4.svg" alt="\alpha_{\mathrm{I}}^{\mathrm{R}} = (5.270 \cdot V - 16.32) \cdot 10^{5} \cdot \exp\left( -\frac{5986}{T} \right) (A.4)"></p>
 
-where $`Q_{\mathrm{I}}^{\mathrm{calendar}}`$ is the battery's normalised storage capacity, $`R_{\mathrm{I}}^{\mathrm{calendar}}`$ is the battery's normalised resistance, $`t`$ is time in days, $`T`$ is the absolute temperature of the battery in kelvin, and $`V`$ is the voltage of the battery cell. The $`t^{0.75}`$ term indicates that calendar ageing slows down over time, in line with the slowing growth of the SEI layer. The calendar ageing stress factors are therefore time, temperature and voltage.
+where <i>Q</i><sub>I</sub><sup>calendar</sup> is the battery's normalised storage capacity, <i>R</i><sub>I</sub><sup>calendar</sup> is the battery's normalised resistance, <i>t</i> is time in days, <i>T</i> is the absolute temperature of the battery in kelvin, and <i>V</i> is the voltage of the battery cell. The <i>t</i><sup>0.75</sup> term indicates that calendar ageing slows down over time, in line with the slowing growth of the SEI layer. The calendar ageing stress factors are therefore time, temperature and voltage.
 
 The capacity decrease and resistance increase due to cycling ageing are:
 
-```math
-Q_{\mathrm{I}}^{\mathrm{cycling}} = 1 - \beta_{\mathrm{I}}^{\mathrm{Q}} \cdot \sqrt{Ah} \tag{A.5}
-```
+<p align="center"><img src="figures/equations/eq-A5.svg" alt="Q_{\mathrm{I}}^{\mathrm{cycling}} = 1 - \beta_{\mathrm{I}}^{\mathrm{Q}} \cdot \sqrt{Ah} (A.5)"></p>
 
-```math
-R_{\mathrm{I}}^{\mathrm{cycling}} = 1 + \beta_{\mathrm{I}}^{\mathrm{R}} \cdot Ah \tag{A.6}
-```
+<p align="center"><img src="figures/equations/eq-A6.svg" alt="R_{\mathrm{I}}^{\mathrm{cycling}} = 1 + \beta_{\mathrm{I}}^{\mathrm{R}} \cdot Ah (A.6)"></p>
 
 with
 
-```math
-\beta_{\mathrm{I}}^{\mathrm{Q}} = 7.348 \cdot 10^{-3} \cdot (\bar{V} - 3.667)^2 + 7.600 \cdot 10^{-4} + 4.081 \cdot 10^{-3} \cdot \Delta DoD \tag{A.7}
-```
+<p align="center"><img src="figures/equations/eq-A7.svg" alt="\begin{aligned} \beta_{\mathrm{I}}^{\mathrm{Q}} = {} &amp; 7.348 \cdot 10^{-3} \cdot (\bar{V} - 3.667)^2 \\ &amp; + 7.600 \cdot 10^{-4} + 4.081 \cdot 10^{-3} \cdot \Delta DoD \end{aligned} (A.7)"></p>
 
-```math
-\beta_{\mathrm{I}}^{\mathrm{R}} = 2.153 \cdot 10^{-4} \cdot (\bar{V} - 3.725)^2 - 1.521 \cdot 10^{-5} + 2.798 \cdot 10^{-4} \cdot \Delta DoD \tag{A.8}
-```
+<p align="center"><img src="figures/equations/eq-A8.svg" alt="\begin{aligned} \beta_{\mathrm{I}}^{\mathrm{R}} = {} &amp; 2.153 \cdot 10^{-4} \cdot (\bar{V} - 3.725)^2 \\ &amp; - 1.521 \cdot 10^{-5} + 2.798 \cdot 10^{-4} \cdot \Delta DoD \end{aligned} (A.8)"></p>
 
-where $`\bar{V}`$ describes the dependency on the root mean square voltage of the cycle and $`\Delta DoD`$ describes the cycle depth. The $`\sqrt{Ah}`$ term of Eq. (A.5) indicates that the cycling ageing capacity loss slows down with throughput or number of cycles. The $`Ah`$ term of Eq. (A.6) indicates that the cycling ageing resistance increases linearly with the number of cycles. The cycling ageing stress factors are therefore voltage, DoD and throughput. Only the capacity loss equations are used in this work.
+where <i>V̄</i> describes the dependency on the root mean square voltage of the cycle and Δ<i>DoD</i> describes the cycle depth. The √<i>Ah</i> term of Eq. (A.5) indicates that the cycling ageing capacity loss slows down with throughput or number of cycles. The <i>Ah</i> term of Eq. (A.6) indicates that the cycling ageing resistance increases linearly with the number of cycles. The cycling ageing stress factors are therefore voltage, DoD and throughput. Only the capacity loss equations are used in this work.
 
 Schmalstieg et al. assumed that cycling ageing has little to no temperature dependency, which they validated using verification tests with irregular power profiles.
 
 According to NMC-AM, calendar and cycling ageing can be superpositioned to determine total ageing. This results in two equations that describe the capacity decrease and the resistance increase:
 
-```math
-Q_{\mathrm{I}}^{\mathrm{total}} = 1 - \alpha_{\mathrm{I}}^{\mathrm{Q}} \cdot t^{0.75} - \beta_{\mathrm{I}}^{\mathrm{Q}} \cdot \sqrt{Ah} \tag{15}
-```
+<p align="center"><img src="figures/equations/eq-15.svg" alt="Q_{\mathrm{I}}^{\mathrm{total}} = 1 - \alpha_{\mathrm{I}}^{\mathrm{Q}} \cdot t^{0.75} - \beta_{\mathrm{I}}^{\mathrm{Q}} \cdot \sqrt{Ah} (15)"></p>
 
-```math
-R_{\mathrm{I}}^{\mathrm{total}} = 1 + \alpha_{\mathrm{I}}^{\mathrm{R}} \cdot t^{0.75} + \beta_{\mathrm{I}}^{\mathrm{R}} \cdot Ah \tag{16}
-```
+<p align="center"><img src="figures/equations/eq-16.svg" alt="R_{\mathrm{I}}^{\mathrm{total}} = 1 + \alpha_{\mathrm{I}}^{\mathrm{R}} \cdot t^{0.75} + \beta_{\mathrm{I}}^{\mathrm{R}} \cdot Ah (16)"></p>
 
-where $`t`$ is time in days and $`Ah`$ is the throughput delivered.
+where <i>t</i> is time in days and <i>Ah</i> is the throughput delivered.
 
 Calendar ageing capacity loss is computed on a per-second basis and aggregated to track the total calendar ageing capacity loss over time. Cycling ageing capacity loss is assessed for each partial cycle, with the losses of all partial cycles added sequentially in chronological order.
 
@@ -277,92 +229,63 @@ To develop LFP-AM, researchers performed accelerated ageing tests over 234 days 
 
 The capacity loss due to cycling ageing consists of three sub-equations:
 
-```math
-Q_{\mathrm{II}}^{\mathrm{cycling}} = Q_{\mathrm{high\,T}}^{\mathrm{cycling}} + Q_{\mathrm{low\,T}}^{\mathrm{cycling}} + Q_{\mathrm{low\,T},\,SoC \geq 82\%}^{\mathrm{cycling}} \tag{17}
-```
+<p align="center"><img src="figures/equations/eq-17.svg" alt="Q_{\mathrm{II}}^{\mathrm{cycling}} = Q_{\mathrm{high\,T}}^{\mathrm{cycling}} + Q_{\mathrm{low\,T}}^{\mathrm{cycling}} + Q_{\mathrm{low\,T},\,SoC \geq 82\%}^{\mathrm{cycling}} (17)"></p>
 
 with
 
-```math
-Q_{\mathrm{high\,T}}^{\mathrm{cycling}} = k_{\mathrm{cyc,\,high\,T}} \cdot \sqrt{Ah_{\mathrm{total}}} \tag{18}
-```
+<p align="center"><img src="figures/equations/eq-18.svg" alt="Q_{\mathrm{high\,T}}^{\mathrm{cycling}} = k_{\mathrm{cyc,\,high\,T}} \cdot \sqrt{Ah_{\mathrm{total}}} (18)"></p>
 
-```math
-Q_{\mathrm{low\,T}}^{\mathrm{cycling}} = k_{\mathrm{cyc,\,low\,T}} \cdot \sqrt{Ah_{\mathrm{charge}}} \tag{19}
-```
+<p align="center"><img src="figures/equations/eq-19.svg" alt="Q_{\mathrm{low\,T}}^{\mathrm{cycling}} = k_{\mathrm{cyc,\,low\,T}} \cdot \sqrt{Ah_{\mathrm{charge}}} (19)"></p>
 
-```math
-Q_{\mathrm{low\,T},\,SoC \geq 82\%}^{\mathrm{cycling}} = k_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%} \cdot Ah_{\mathrm{charge}} \tag{20}
-```
+<p align="center"><img src="figures/equations/eq-20.svg" alt="Q_{\mathrm{low\,T},\,SoC \geq 82\%}^{\mathrm{cycling}} = k_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%} \cdot Ah_{\mathrm{charge}} (20)"></p>
 
-Eq. (18) describes cycling ageing at high temperatures, Eq. (19) cycling ageing at low temperatures for all SoC values, and Eq. (20) cycling ageing at low temperatures and high SoC values, giving an extra cycling ageing weight to higher-SoC cycles. The high-temperature mechanism occurs during both charging and discharging, so it depends on the total throughput $`Ah_{\mathrm{total}}`$ (the sum of charge and discharge throughput). The low-temperature mechanisms occur only during charging, so they depend on the charge throughput $`Ah_{\mathrm{charge}}`$.
+Eq. (18) describes cycling ageing at high temperatures, Eq. (19) cycling ageing at low temperatures for all SoC values, and Eq. (20) cycling ageing at low temperatures and high SoC values, giving an extra cycling ageing weight to higher-SoC cycles. The high-temperature mechanism occurs during both charging and discharging, so it depends on the total throughput <i>Ah</i><sub>total</sub> (the sum of charge and discharge throughput). The low-temperature mechanisms occur only during charging, so they depend on the charge throughput <i>Ah</i><sub>charge</sub>.
 
 The reference parameters of the cycling ageing equations, Eqs. (17)–(20), are calculated using:
 
-```math
-k_{\mathrm{cyc,\,high\,T}} = k_{\mathrm{cyc,\,high\,T,\,ref}} \cdot \exp\left[ \frac{-E_{\mathrm{a,\,cyc,\,high\,T}}}{R_g} \left( \frac{1}{T} - \frac{1}{T_{\mathrm{ref}}} \right) \right] \tag{A.11}
-```
+<p align="center"><img src="figures/equations/eq-A11.svg" alt="\begin{aligned} k_{\mathrm{cyc,\,high\,T}} = {} &amp; k_{\mathrm{cyc,\,high\,T,\,ref}} \\ &amp; \cdot \exp\left[ \frac{-E_{\mathrm{a,\,cyc,\,high\,T}}}{R_g} \left( \frac{1}{T} - \frac{1}{T_{\mathrm{ref}}} \right) \right] \end{aligned} (A.11)"></p>
 
-```math
-k_{\mathrm{cyc,\,low\,T}} = k_{\mathrm{cyc,\,low\,T,\,ref}} \cdot \exp\left[ \frac{-E_{\mathrm{a,\,cyc,\,low\,T}}}{R_g} \left( \frac{1}{T} - \frac{1}{T_{\mathrm{ref}}} \right) \right] \tag{A.12}
-```
+<p align="center"><img src="figures/equations/eq-A12.svg" alt="\begin{aligned} k_{\mathrm{cyc,\,low\,T}} = {} &amp; k_{\mathrm{cyc,\,low\,T,\,ref}} \\ &amp; \cdot \exp\left[ \frac{-E_{\mathrm{a,\,cyc,\,low\,T}}}{R_g} \left( \frac{1}{T} - \frac{1}{T_{\mathrm{ref}}} \right) \right] \end{aligned} (A.12)"></p>
 
-```math
-\begin{aligned}
-k_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%} = {} & k_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%,\,\mathrm{ref}} \cdot \exp\left[ \frac{-E_{\mathrm{a,\,cyc,\,low\,T},\,SoC \geq 82\%}}{R_g} \left( \frac{1}{T} - \frac{1}{T_{\mathrm{ref}}} \right) \right] \\
-& \cdot \exp\left[ \beta_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%} \cdot \frac{I_{\mathrm{charge}} - I_{\mathrm{charge,\,ref}}}{C_0} \right] \cdot \left( \frac{\operatorname{sgn}(SoC - SoC_{\mathrm{ref}}) + 1}{2} \right)
-\end{aligned} \tag{A.13}
-```
+<p align="center"><img src="figures/equations/eq-A13.svg" alt="\begin{aligned} k_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%} = {} &amp; k_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%,\,\mathrm{ref}} \\ &amp; \cdot \exp\left[ \frac{-E_{\mathrm{a,\,cyc,\,low\,T},\,SoC \geq 82\%}}{R_g} \left( \frac{1}{T} - \frac{1}{T_{\mathrm{ref}}} \right) \right] \\ &amp; \cdot \exp\left[ \beta_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%} \cdot \frac{I_{\mathrm{charge}} - I_{\mathrm{charge,\,ref}}}{C_0} \right] \\ &amp; \cdot \left( \frac{\operatorname{sgn}(SoC - SoC_{\mathrm{ref}}) + 1}{2} \right) \end{aligned} (A.13)"></p>
 
-where the reference parameters are set at $`T_{\mathrm{ref}} = 298.15`$ K, with:
+where the reference parameters are set at <i>T</i><sub>ref</sub> = 298.15 K, with:
 
-- $`k_{\mathrm{cyc,\,high\,T,\,ref}} = 1.456 \cdot 10^{-4}\ \mathrm{Ah^{-0.5}}`$,
-- $`k_{\mathrm{cyc,\,low\,T,\,ref}} = 4.009 \cdot 10^{-4}\ \mathrm{Ah^{-0.5}}`$,
-- $`k_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%,\,\mathrm{ref}} = 2.031 \cdot 10^{-6}\ \mathrm{Ah^{-1}}`$.
+- <i>k</i><sub>cyc, high T, ref</sub> = 1.456 · 10<sup>−4</sup> Ah<sup>−0.5</sup>,
+- <i>k</i><sub>cyc, low T, ref</sub> = 4.009 · 10<sup>−4</sup> Ah<sup>−0.5</sup>,
+- <i>k</i><sub>cyc, low T, <i>SoC</i> ≥ 82%, ref</sub> = 2.031 · 10<sup>−6</sup> Ah<sup>−1</sup>.
 
-The temperature dependence is implemented through the Arrhenius equation, with activation energies $`E_{\mathrm{a,\,cyc,\,high\,T}} = 32{,}699`$ J/mol, $`E_{\mathrm{a,\,cyc,\,low\,T}} = 55{,}546`$ J/mol and $`E_{\mathrm{a,\,cyc,\,low\,T},\,SoC \geq 82\%} = 2.3 \cdot 10^{5}`$ J/mol. Furthermore, $`I_{\mathrm{charge}}`$ is the charging current, $`I_{\mathrm{charge,\,ref}} = 3`$ A, $`C_0`$ is the nominal cell capacity, $`\beta_{\mathrm{cyc,\,low\,T},\,SoC \geq 82\%} = 7.8`$ h and $`SoC_{\mathrm{ref}} = 82\%`$. Because of the sign function ($`\operatorname{sgn}`$), the last factor equals 1 above 82% SoC and 0 below it, so this mechanism only contributes when the SoC exceeds 82%.
+The temperature dependence is implemented through the Arrhenius equation, with activation energies <i>E</i><sub>a, cyc, high T</sub> = 32,699 J/mol, <i>E</i><sub>a, cyc, low T</sub> = 55,546 J/mol and <i>E</i><sub>a, cyc, low T, <i>SoC</i> ≥ 82%</sub> = 2.3 · 10<sup>5</sup> J/mol. Furthermore, <i>I</i><sub>charge</sub> is the charging current, <i>I</i><sub>charge, ref</sub> = 3 A, <i>C</i><sub>0</sub> is the nominal cell capacity, <i>β</i><sub>cyc, low T, <i>SoC</i> ≥ 82%</sub> = 7.8 h and <i>SoC</i><sub>ref</sub> = 82%. Because of the sign function (sgn), the last factor equals 1 above 82% SoC and 0 below it, so this mechanism only contributes when the SoC exceeds 82%.
 
 The capacity decrease due to calendar ageing is:
 
-```math
-Q_{\mathrm{II}}^{\mathrm{calendar}} = k_{\mathrm{cal}} \cdot \sqrt{t} \tag{21}
-```
+<p align="center"><img src="figures/equations/eq-21.svg" alt="Q_{\mathrm{II}}^{\mathrm{calendar}} = k_{\mathrm{cal}} \cdot \sqrt{t} (21)"></p>
 
-where $`k_{\mathrm{cal}}`$ is determined using:
+where <i>k</i><sub>cal</sub> is determined using:
 
-```math
-k_{\mathrm{cal}} = k_{\mathrm{cal,\,ref}} \cdot \exp\left[ \frac{-E_{\mathrm{a,\,cal}}}{R_g} \left( \frac{1}{T} - \frac{1}{T_{\mathrm{ref}}} \right) \right] \cdot \left( \exp\left[ \frac{\alpha \cdot F}{R_g} \left( \frac{U_{\mathrm{a,\,ref}} - U_{\mathrm{a}}(SoC)}{T_{\mathrm{ref}}} \right) \right] + k_0 \right) \tag{22}
-```
+<p align="center"><img src="figures/equations/eq-22.svg" alt="\begin{aligned} k_{\mathrm{cal}} = {} &amp; k_{\mathrm{cal,\,ref}} \cdot \exp\left[ \frac{-E_{\mathrm{a,\,cal}}}{R_g} \left( \frac{1}{T} - \frac{1}{T_{\mathrm{ref}}} \right) \right] \\ &amp; \cdot \left( \exp\left[ \frac{\alpha \cdot F}{R_g} \left( \frac{U_{\mathrm{a,\,ref}} - U_{\mathrm{a}}(SoC)}{T_{\mathrm{ref}}} \right) \right] + k_0 \right) \end{aligned} (22)"></p>
 
 where:
 
-- $`k_{\mathrm{cal,\,ref}}`$ is the calendar reference stress factor, $`3.694 \cdot 10^{-4}\ \mathrm{h^{-0.5}}`$,
-- $`E_{\mathrm{a,\,cal}}`$ is the activation energy, 20,592 J/mol,
-- $`T_{\mathrm{ref}}`$ is the reference temperature, 298.15 K,
-- $`R_g`$ is the universal gas constant, 8.314 J/(mol K),
-- $`F`$ is the Faraday constant, 96,485 C/mol,
-- $`U_{\mathrm{a,\,ref}}`$ is the reference anode potential, $`U_{\mathrm{a}}(SoC = 50\%) = 0.123`$ V,
-- $`U_{\mathrm{a}}(SoC)`$ is the anode open-circuit potential, given by Eqs. (A.9)–(A.10) below,
-- $`T`$ is the battery temperature in kelvin,
-- $`\alpha`$ and $`k_0`$ are fitting parameters, 0.384 and 0.142.
+- <i>k</i><sub>cal, ref</sub> is the calendar reference stress factor, 3.694 · 10<sup>−4</sup> h<sup>−0.5</sup>,
+- <i>E</i><sub>a, cal</sub> is the activation energy, 20,592 J/mol,
+- <i>T</i><sub>ref</sub> is the reference temperature, 298.15 K,
+- <i>R</i><sub><i>g</i></sub> is the universal gas constant, 8.314 J/(mol K),
+- <i>F</i> is the Faraday constant, 96,485 C/mol,
+- <i>U</i><sub>a, ref</sub> is the reference anode potential, <i>U</i><sub>a</sub>(<i>SoC</i> = 50%) = 0.123 V,
+- <i>U</i><sub>a</sub>(<i>SoC</i>) is the anode open-circuit potential, given by Eqs. (A.9)–(A.10) below,
+- <i>T</i> is the battery temperature in kelvin,
+- <i>α</i> and <i>k</i><sub>0</sub> are fitting parameters, 0.384 and 0.142.
 
 The anode stoichiometry is calculated as a function of SoC through linear interpolation between 0% and 100% SoC:
 
-```math
-x_{\mathrm{a}}(SoC) = x_{\mathrm{a}}(SoC = 0\%) + SoC \cdot \left[ x_{\mathrm{a}}(SoC = 100\%) - x_{\mathrm{a}}(SoC = 0\%) \right] \tag{A.9}
-```
+<p align="center"><img src="figures/equations/eq-A9.svg" alt="\begin{aligned} x_{\mathrm{a}}(SoC) = {} &amp; x_{\mathrm{a}}(SoC = 0\%) \\ &amp; + SoC \cdot \left[ x_{\mathrm{a}}(SoC = 100\%) - x_{\mathrm{a}}(SoC = 0\%) \right] \end{aligned} (A.9)"></p>
 
 where the degree of lithiation at 0% and 100% SoC is derived by fitting the half-cell open-circuit potentials of both electrodes (anode Li-C and cathode LiFePO<sub>4</sub>) to full-cell open-circuit potential data. The anode stoichiometry is then used to determine the open-circuit potential of the anode:
 
-```math
-\begin{aligned}
-U_{\mathrm{a}}(x_{\mathrm{a}}) = {} & 0.6379 + 0.5416 \cdot \exp(-305.5309 \cdot x_{\mathrm{a}}) + 0.044 \cdot \tanh\left( -\frac{x_{\mathrm{a}} - 0.1958}{0.1088} \right) \\
-& - 0.1978 \cdot \tanh\left( \frac{x_{\mathrm{a}} - 1.0571}{0.0854} \right) - 0.6875 \cdot \tanh\left( \frac{x_{\mathrm{a}} + 0.0117}{0.0529} \right) \\
-& - 0.0175 \cdot \tanh\left( \frac{x_{\mathrm{a}} - 0.5692}{0.0875} \right)
-\end{aligned} \tag{A.10}
-```
+<p align="center"><img src="figures/equations/eq-A10.svg" alt="\begin{aligned} U_{\mathrm{a}}(x_{\mathrm{a}}) = {} &amp; 0.6379 + 0.5416 \cdot \exp(-305.5309 \cdot x_{\mathrm{a}}) \\ &amp; + 0.044 \cdot \tanh\left( -\frac{x_{\mathrm{a}} - 0.1958}{0.1088} \right) \\ &amp; - 0.1978 \cdot \tanh\left( \frac{x_{\mathrm{a}} - 1.0571}{0.0854} \right) \\ &amp; - 0.6875 \cdot \tanh\left( \frac{x_{\mathrm{a}} + 0.0117}{0.0529} \right) \\ &amp; - 0.0175 \cdot \tanh\left( \frac{x_{\mathrm{a}} - 0.5692}{0.0875} \right) \end{aligned} (A.10)"></p>
 
-where $`U_{\mathrm{a}}`$ is the anode open-circuit potential and $`x_{\mathrm{a}}`$ is the degree of lithiation, taken from Safari and Delacourt.
+where <i>U</i><sub>a</sub> is the anode open-circuit potential and <i>x</i><sub>a</sub> is the degree of lithiation, taken from Safari and Delacourt.
 
 The first exponential term describes the temperature dependence through the Arrhenius equation, and the second describes the dependence on the anode potential, and thereby on SoC.
 
