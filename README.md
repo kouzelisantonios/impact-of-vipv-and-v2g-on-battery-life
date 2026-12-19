@@ -28,6 +28,13 @@ Electric vehicles (EVs) with vehicle-integrated photovoltaics (VIPV) and vehicle
 
 ## 1. Introduction
 
+Li-ion batteries are the most expensive component in electric vehicles (EVs), driving the need for battery longevity. This research examines the impact on battery life of vehicle-integrated photovoltaics (VIPV), which enables EVs to charge from solar energy, and vehicle-to-grid (V2G) technology, which allows EVs to discharge power back to the grid. Fig. 1 shows the energy flows of an EV charging its battery using VIPV and discharging it into the power grid using V2G.
+
+<p align="center">
+  <img src="figures/fig1-energy-flows.png" width="620" alt="A solar electric vehicle charging its Li-ion battery from vehicle-integrated photovoltaics and exchanging power with the power grid through a charger via vehicle-to-grid">
+</p>
+<p align="center"><sub><b>Fig. 1.</b> Illustration of the energy flows of the Lightyear 0 charging its battery using VIPV and discharging it using V2G.</sub></p>
+
 ### 1.1 VIPV and V2G
 VIPV and V2G can support grid operators in overcoming power grid challenges. EVs that partially charge using VIPV are often designed to be energy-efficient, reducing grid power demand and easing grid congestion [[1](#ref-1)]. EVs with V2G can trade on energy markets and offer grid balancing services to transmission system operators. By discharging and charging the battery, both technologies affect EV battery life and, therefore, their economic viability [[2](#ref-2)].
 
@@ -72,6 +79,13 @@ This work integrates detailed, validated per-second EV battery data with semi-em
 - **V2G.** MILP optimisation of EPEX SPOT day-ahead (DA) energy trading and Dutch automatic frequency restoration reserve (aFRR) bidding, with SoC retention limits of 50% and 20%.
 - **Stress factors.** The power profile *P(t)* yields *SoC(t)*. Temperature *T(t)* follows Newton's law of cooling, with preheating, precooling, active cooling and HVAC power penalties. Voltage *U(t)* is derived from the cell's U<sub>OC</sub>(SoC) curve minus the resistive drop, and current *I(t)*, *C-rate(t)* and throughput *Q(t)* follow from these.
 
+Fig. 3 shows a one-week battery power and SoC profile without VIPV (top) and the same week with VIPV (bottom). The simulation covers regular weekday commuting and leisure trips on Wednesday evenings and the weekend. VIPV charging makes the power profile more irregular and reduces the number of grid charging sessions by 23% in the Netherlands and 44% in Spain. Because the solar panels charge the battery gradually throughout the day, the SoC stays at mid-levels for longer, which is beneficial for calendar ageing.
+
+<p align="center">
+  <img src="figures/fig3-vipv-week.png" width="560" alt="One-week battery power and SoC profiles without VIPV (top) and with VIPV (bottom); with VIPV the SoC rises gradually between drives">
+</p>
+<p align="center"><sub><b>Fig. 3.</b> One-week power profile (left y-axis) and SoC profile (right y-axis), without VIPV (top graph) and with VIPV (bottom graph), illustrating the impact of VIPV on a one-week SoC profile.</sub></p>
+
 The equations used to model the V2G power profiles and the battery stress factors are given below. Equation numbers correspond to those in the paper; equations numbered A.1–A.13 come from the paper's appendix.
 
 #### V2G day-ahead energy trading
@@ -105,6 +119,13 @@ where <i>ϵ</i><sub>aFRR,<i>t</i></sub> is the aFRR tariff. <i>B</i><sub>down,<i
 
 SoC retention limits of 50% and 20% balance V2G participation with the need for sufficient driving range, so that the EV keeps enough energy for emergency driving needs while maximising its grid services potential.
 
+Fig. 4 shows a one-week battery power and SoC profile without V2G (top) and with V2G day-ahead energy trading with a 50% SoC retention strategy (bottom).
+
+<p align="center">
+  <img src="figures/fig4-v2g-week.png" width="560" alt="One-week battery power and SoC profiles without V2G (top) and with V2G day-ahead trading (bottom); with V2G the SoC drops when power is sold to the grid">
+</p>
+<p align="center"><sub><b>Fig. 4.</b> One-week power profile (left y-axis) and SoC profile (right y-axis), without V2G (top graph) and with V2G (bottom graph), illustrating the impact of V2G on a one-week SoC profile.</sub></p>
+
 #### P(t) and SoC(t)
 
 The battery energy storage profile <i>E</i><sub>batt</sub>(<i>t</i>) is calculated by subtracting the integral of the power profile <i>P</i>(<i>t</i>) from the initial battery capacity. In the power profile, positive values correspond to the power output required to drive the vehicle and power auxiliaries, and negative values correspond to power input from grid charging and regenerative braking.
@@ -114,6 +135,13 @@ The battery energy storage profile <i>E</i><sub>batt</sub>(<i>t</i>) is calculat
 The SoC profile follows from dividing the stored battery energy by the full battery capacity <i>E</i><sub>batt</sub><sup>full</sup>, which equals 60 kWh at <i>t</i> = 0 and slightly decreases over time due to battery capacity degradation.
 
 <p align="center"><img src="figures/equations/eq-6.svg" alt="SoC(t) = \frac{E_{\mathrm{batt}}(t)}{E_{\mathrm{batt}}^{\mathrm{full}}} (6)"></p>
+
+Fig. 5 shows four one-year SoC profiles and the impact of VIPV and V2G on cycling frequency relative to the base scenario. Compared with the base scenario (a), the VIPV<sub>NL</sub> scenario (b) shows a reduced grid charging frequency and more small variations. The V2G<sub>DA</sub> scenario with a 20% SoC retention limit (c) and the V2G<sub>aFRR</sub> scenario with a 50% SoC retention limit (d) show a significant increase in charging and discharging frequency caused by additional cycling for V2G services.
+
+<p align="center">
+  <img src="figures/fig5-year-soc.png" width="620" alt="One-year SoC profiles for the base case, VIPV case, V2G day-ahead with 20% SoC limit and V2G aFRR with 50% SoC limit">
+</p>
+<p align="center"><sub><b>Fig. 5.</b> One-year SoC profiles for the base (a), VIPV<sub>NL</sub> (b), V2G<sub>DA</sub> 20% SoC (c) and V2G<sub>aFRR</sub> 50% SoC (d) scenarios, illustrating the impact of VIPV and V2G on a one-year SoC profile.</sub></p>
 
 #### T(t)
 
